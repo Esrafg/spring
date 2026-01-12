@@ -1,0 +1,128 @@
+package tn.enis.controllers;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.*;
+import lombok.AllArgsConstructor;
+import tn.enis.beans.EvenementBean;
+import tn.enis.beans.OutilBean;
+import tn.enis.beans.PublicationBean;
+import tn.enis.entities.EnseignantChercheur;
+import tn.enis.entities.Etudiant;
+import tn.enis.entities.Membre;
+import tn.enis.services.IMemberService;
+
+@RestController
+@AllArgsConstructor
+@CrossOrigin(origins = "*")
+public class MemberRestController {
+    
+    IMemberService memberService;
+    
+    // ====== CRUD DE BASE ======
+    @GetMapping(value = "/membres")
+    public List<Membre> findMembres() {
+        return memberService.findAll();
+    }
+    
+    @GetMapping(value = "/membres/{id}")
+    public Membre findOneMemberById(@PathVariable("id") Long id) {
+        return memberService.findMember(id);
+    }
+    
+    @PostMapping(value = "/membres/enseignant")
+    public Membre addEnseignant(@RequestBody EnseignantChercheur m) {
+        return memberService.addMember(m);
+    }
+    
+    @PostMapping(value = "/membres/etudiant")
+    public Membre addEtudiant(@RequestBody Etudiant e) {
+        return memberService.addMember(e);
+    }
+    
+    @PutMapping(value = "/membres/{id}")
+    public Membre updateMembre(@PathVariable Long id, @RequestBody Membre membre) {
+        membre.setId(id);
+        return memberService.updateMember(membre);
+    }
+    
+    @DeleteMapping(value = "/membres/{id}")
+    public void deleteMembre(@PathVariable Long id) {
+        memberService.deleteMember(id);
+    }
+    
+    // ====== RECHERCHES ======
+    @GetMapping(value = "/membres/search/cin")
+    public Membre findOneMemberByCin(@RequestParam("cin") String cin) {
+        return memberService.findByCin(cin);
+    }
+    
+    @GetMapping(value = "/membres/search/email")
+    public Membre findOneMemberByEmail(@RequestParam("email") String email) {
+        return memberService.findByEmail(email);
+    }
+    
+    @GetMapping(value = "/membres/search/nom")
+    public List<Membre> findByNom(@RequestParam("nom") String nom) {
+        return memberService.findByNom(nom);
+    }
+    
+    @GetMapping(value = "/membres/search/diplome")
+    public List<Etudiant> findByDiplome(@RequestParam("diplome") String diplome) {
+        return memberService.findByDiplome(diplome);
+    }
+    
+    @GetMapping(value = "/membres/search/grade")
+    public List<EnseignantChercheur> findByGrade(@RequestParam("grade") String grade) {
+        return memberService.findByGrade(grade);
+    }
+    
+    @GetMapping(value = "/membres/search/etablissement")
+    public List<EnseignantChercheur> findByEtablissement(@RequestParam("etablissement") String etablissement) {
+        return memberService.findByEtablissement(etablissement);
+    }
+    
+    // ====== ENCADREMENT ======
+    @PostMapping("/membres/etudiant/{idEtudiant}/encadrant/{idEnseignant}")
+    public void affecterEncadrant(@PathVariable Long idEtudiant, @PathVariable Long idEnseignant) {
+        memberService.affecterEtudiantEnseignat(idEtudiant, idEnseignant);
+    }
+    
+    @GetMapping("/membres/enseignant/{idEnseignant}/etudiants")
+    public List<Etudiant> getEtudiantsEncadres(@PathVariable Long idEnseignant) {
+        EnseignantChercheur ens = (EnseignantChercheur) memberService.findMember(idEnseignant);
+        return memberService.findByEncadrant(ens);
+    }
+    
+    // ====== PROFIL COMPLET (avec toutes les contributions) ======
+    @GetMapping("/membres/{id}/full")
+    public Membre findFullMember(@PathVariable Long id) {
+        return memberService.findFullMember(id);
+    }
+    
+    // ====== CONTRIBUTIONS INDIVIDUELLES ======
+    @GetMapping("/membres/{id}/publications")
+    public List<PublicationBean> getPublications(@PathVariable Long id) {
+        return memberService.findPublicationparauteur(id);
+    }
+    
+    @GetMapping("/membres/{id}/outils")
+    public List<OutilBean> getOutils(@PathVariable Long id) {
+        return memberService.findOutilsParDevelopeur(id);
+    }
+    
+    @GetMapping("/membres/{id}/evenements/participant")
+    public List<EvenementBean> getEvenementsParticipant(@PathVariable Long id) {
+        return memberService.findEvenementsParParticipant(id);
+    }
+    
+    @GetMapping("/membres/{id}/evenements/organisateur")
+    public List<EvenementBean> getEvenementsOrganisateur(@PathVariable Long id) {
+        return memberService.findEvenementsParOrganisateur(id);
+    }
+    
+    // ====== AFFECTER À PUBLICATION ======
+    @PostMapping("/membres/{idMembre}/publications/{idPublication}")
+    public void affecterAPublication(@PathVariable Long idMembre, @PathVariable Long idPublication) {
+        memberService.affecterauteurTopublication(idMembre, idPublication);
+    }
+}

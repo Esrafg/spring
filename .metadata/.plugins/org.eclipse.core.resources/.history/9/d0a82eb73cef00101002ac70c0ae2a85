@@ -1,0 +1,128 @@
+package tn.enis.services;
+
+package tn.enis.services;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import lombok.AllArgsConstructor;
+import tn.enis.dao.EvenementRepository;
+import tn.enis.entities.Evenement;
+
+@Service
+@AllArgsConstructor
+public class EvenementServiceImpl implements IEvenementService {
+    
+    private EvenementRepository evenementRepository;
+    
+    @Override
+    public Evenement addEvenement(Evenement e) {
+        return evenementRepository.save(e);
+    }
+    
+    @Override
+    public void deleteEvenement(Long id) {
+        evenementRepository.deleteById(id);
+    }
+    
+    @Override
+    public Evenement updateEvenement(Evenement e) {
+        return evenementRepository.saveAndFlush(e);
+    }
+    
+    @Override
+    public Evenement findEvenement(Long id) {
+        return evenementRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Evenement non trouvé avec id: " + id));
+    }
+    
+    @Override
+    public List<Evenement> findAll() {
+        return evenementRepository.findAll();
+    }
+    
+    @Override
+    public List<Evenement> findByType(String type) {
+        return evenementRepository.findByType(type);
+    }
+    
+    @Override
+    public List<Evenement> findByStatut(String statut) {
+        return evenementRepository.findByStatut(statut);
+    }
+    
+    @Override
+    public List<Evenement> findByLieu(String lieu) {
+        return evenementRepository.findByLieuContainingIgnoreCase(lieu);
+    }
+    
+    @Override
+    public List<Evenement> findEvenementsAVenir() {
+        return evenementRepository.findEvenementsAVenir(new Date());
+    }
+    
+    @Override
+    public List<Evenement> findEvenementsTermines() {
+        return evenementRepository.findEvenementsTermines(new Date());
+    }
+    
+    @Override
+    public List<Evenement> findByAnnee(int annee) {
+        return evenementRepository.findByAnnee(annee);
+    }
+    
+    @Override
+    public List<Evenement> findByParticipantId(Long membreId) {
+        return evenementRepository.findByParticipantId(membreId);
+    }
+    
+    @Override
+    public List<Evenement> findByOrganisateurId(Long membreId) {
+        return evenementRepository.findByOrganisateurId(membreId);
+    }
+    
+    @Override
+    public void affecterParticipant(Long idEvenement, Long idMembre) {
+        Evenement evenement = findEvenement(idEvenement);
+        if (evenement.getParticipantIds() == null) {
+            evenement.setParticipantIds(new ArrayList<>());
+        }
+        if (!evenement.getParticipantIds().contains(idMembre)) {
+            evenement.getParticipantIds().add(idMembre);
+            evenementRepository.save(evenement);
+        }
+    }
+    
+    @Override
+    public void affecterOrganisateur(Long idEvenement, Long idMembre) {
+        Evenement evenement = findEvenement(idEvenement);
+        if (evenement.getOrganisateurIds() == null) {
+            evenement.setOrganisateurIds(new ArrayList<>());
+        }
+        if (!evenement.getOrganisateurIds().contains(idMembre)) {
+            evenement.getOrganisateurIds().add(idMembre);
+            evenementRepository.save(evenement);
+        }
+    }
+    
+    @Override
+    public void retirerParticipant(Long idEvenement, Long idMembre) {
+        Evenement evenement = findEvenement(idEvenement);
+        if (evenement.getParticipantIds() != null) {
+            evenement.getParticipantIds().remove(idMembre);
+            evenementRepository.save(evenement);
+        }
+    }
+    
+    @Override
+    public void retirerOrganisateur(Long idEvenement, Long idMembre) {
+        Evenement evenement = findEvenement(idEvenement);
+        if (evenement.getOrganisateurIds() != null) {
+            evenement.getOrganisateurIds().remove(idMembre);
+            evenementRepository.save(evenement);
+        }
+    }
+}

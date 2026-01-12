@@ -1,0 +1,5 @@
+package tn.enis.proxies;
+
+public interface OutilProxyService {
+
+}

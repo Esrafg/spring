@@ -1,0 +1,11 @@
+@Data
+public class OutilBean {
+    private Long id;
+    private String nom;
+    private Date dateCreation;
+    private String source;
+    private String description;
+    private String licence;
+    private String langage;
+    private String version;
+}

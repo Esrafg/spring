@@ -1,0 +1,16 @@
+package tn.enis.beans;
+
+import lombok.Data;
+
+@Data
+public class EvenementBean {
+    private Long id;
+    private String titre;
+    private Date dateDebut;
+    private Date dateFin;
+    private String lieu;
+    private String description;
+    private String type;
+    private String lienSite;
+    private String statut;
+}

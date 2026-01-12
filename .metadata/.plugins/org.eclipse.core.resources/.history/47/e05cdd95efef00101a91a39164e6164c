@@ -1,0 +1,62 @@
+package tn.enis.controllers;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.*;
+import lombok.AllArgsConstructor;
+import tn.enis.entities.Outil;
+import tn.enis.services.IOutilService;
+
+@RestController
+@AllArgsConstructor
+@RequestMapping("/outils")
+@CrossOrigin(origins = "*")
+public class OutilRestController {
+    
+    private IOutilService outilService;
+    
+    @GetMapping
+    public List<Outil> findAll() {
+        return outilService.findAll();
+    }
+    
+    @GetMapping("/{id}")
+    public Outil findById(@PathVariable Long id) {
+        return outilService.findOutil(id);
+    }
+    
+    @PostMapping
+    public Outil addOutil(@RequestBody Outil outil) {
+        return outilService.addOutil(outil);
+    }
+    
+    @PutMapping("/{id}")
+    public Outil updateOutil(@PathVariable Long id, @RequestBody Outil outil) {
+        outil.setId(id);
+        return outilService.updateOutil(outil);
+    }
+    
+    @DeleteMapping("/{id}")
+    public void deleteOutil(@PathVariable Long id) {
+        outilService.deleteOutil(id);
+    }
+    
+    @GetMapping("/search/developeur/{membreId}")
+    public List<Outil> findByDevelopeur(@PathVariable Long membreId) {
+        return outilService.findByDevelopeurId(membreId);
+    }
+    
+    @GetMapping("/search/annee")
+    public List<Outil> findByAnnee(@RequestParam int annee) {
+        return outilService.findByAnnee(annee);
+    }
+    
+    @PostMapping("/{idOutil}/developeurs/{idMembre}")
+    public void affecterDevelopeur(@PathVariable Long idOutil, @PathVariable Long idMembre) {
+        outilService.affecterDevelopeur(idOutil, idMembre);
+    }
+    
+    @DeleteMapping("/{idOutil}/developeurs/{idMembre}")
+    public void retirerDevelopeur(@PathVariable Long idOutil, @PathVariable Long idMembre) {
+        outilService.retirerDevelopeur(idOutil, idMembre);
+    }
+}

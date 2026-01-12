@@ -1,0 +1,152 @@
+package tn.enis.controllers;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.*;
+import lombok.AllArgsConstructor;
+import tn.enis.beans.EvenementBean;
+import tn.enis.beans.OutilBean;
+import tn.enis.beans.PublicationBean;
+import tn.enis.entities.EnseignantChercheur;
+import tn.enis.entities.Etudiant;
+import tn.enis.entities.Membre;
+import tn.enis.services.IMemberService;
+
+@RestController
+@AllArgsConstructor
+@RequestMapping("/membres")  // Base path
+@CrossOrigin(origins = "*")
+public class MemberRestController {
+    
+    IMemberService memberService;
+    
+    // ====== CRUD DE BASE ======
+    @GetMapping  // GET /membres
+    public List<Membre> findMembres() {
+        return memberService.findAll();
+    }
+    
+    @GetMapping("/{id}")  // GET /membres/{id}
+    public Membre findOneMemberById(@PathVariable("id") Long id) {
+        return memberService.findMember(id);
+    }
+    
+    @PostMapping("/enseignant")  // POST /membres/enseignant
+    public Membre addEnseignant(@RequestBody EnseignantChercheur m) {
+        return memberService.addMember(m);
+    }
+    
+    @PostMapping("/etudiant")  // POST /membres/etudiant
+    public Membre addEtudiant(@RequestBody Etudiant e) {
+        return memberService.addMember(e);
+    }
+    
+    @PutMapping("/{id}")  // PUT /membres/{id}
+    public Membre updateMembre(@PathVariable Long id, @RequestBody Membre membre) {
+        membre.setId(id);
+        return memberService.updateMember(membre);
+    }
+    
+    @DeleteMapping("/{id}")  // DELETE /membres/{id}
+    public void deleteMembre(@PathVariable Long id) {
+        memberService.deleteMember(id);
+    }
+    
+    // ====== RECHERCHES ======
+    @GetMapping("/search/cin")  // GET /membres/search/cin?cin=xxx
+    public Membre findOneMemberByCin(@RequestParam("cin") String cin) {
+        return memberService.findByCin(cin);
+    }
+    
+    @GetMapping("/search/email")  // GET /membres/search/email?email=xxx
+    public Membre findOneMemberByEmail(@RequestParam("email") String email) {
+        return memberService.findByEmail(email);
+    }
+    
+    @GetMapping("/search/nom")  // GET /membres/search/nom?nom=xxx
+    public List<Membre> findByNom(@RequestParam("nom") String nom) {
+        return memberService.findByNom(nom);
+    }
+    
+    @GetMapping("/search/diplome")  // GET /membres/search/diplome?diplome=xxx
+    public List<Etudiant> findByDiplome(@RequestParam("diplome") String diplome) {
+        return memberService.findByDiplome(diplome);
+    }
+    
+    @GetMapping("/search/grade")  // GET /membres/search/grade?grade=xxx
+    public List<EnseignantChercheur> findByGrade(@RequestParam("grade") String grade) {
+        return memberService.findByGrade(grade);
+    }
+    
+    @GetMapping("/search/etablissement")  // GET /membres/search/etablissement?etablissement=xxx
+    public List<EnseignantChercheur> findByEtablissement(@RequestParam("etablissement") String etablissement) {
+        return memberService.findByEtablissement(etablissement);
+    }
+    
+    // ====== ENCADREMENT ======
+    @PostMapping("/etudiant/{idEtudiant}/encadrant/{idEnseignant}")
+    public void affecterEncadrant(@PathVariable Long idEtudiant, @PathVariable Long idEnseignant) {
+        memberService.affecterEtudiantEnseignat(idEtudiant, idEnseignant);
+    }
+    
+    @GetMapping("/enseignant/{idEnseignant}/etudiants")
+    public List<Etudiant> getEtudiantsEncadres(@PathVariable Long idEnseignant) {
+        EnseignantChercheur ens = (EnseignantChercheur) memberService.findMember(idEnseignant);
+        return memberService.findByEncadrant(ens);
+    }
+    
+    // ====== PROFIL COMPLET (avec toutes les contributions) ======
+    @GetMapping("/{id}/full")  // GET /membres/{id}/full
+    public Membre findFullMember(@PathVariable Long id) {
+        return memberService.findFullMember(id);
+    }
+    
+    // ====== AFFECTER À PUBLICATION (IMPORTANT: mettre AVANT les GET) ======
+    @PostMapping("/{idMembre}/publications/{idPublication}/affecter")
+    public void affecterAPublication(@PathVariable Long idMembre, @PathVariable Long idPublication) {
+        memberService.affecterauteurTopublication(idMembre, idPublication);
+    }
+    
+    // ====== CONTRIBUTIONS INDIVIDUELLES ======
+    @GetMapping("/{id}/publications")  // GET /membres/{id}/publications
+    public List<PublicationBean> getPublications(@PathVariable Long id) {
+        return memberService.findPublicationparauteur(id);
+    }
+    
+    @GetMapping("/{id}/outils")  // GET /membres/{id}/outils
+    public List<OutilBean> getOutils(@PathVariable Long id) {
+        return memberService.findOutilsParDevelopeur(id);
+    }
+    
+    @GetMapping("/{id}/evenements/participant")  // GET /membres/{id}/evenements/participant
+    public List<EvenementBean> getEvenementsParticipant(@PathVariable Long id) {
+        return memberService.findEvenementsParParticipant(id);
+    }
+    
+    @GetMapping("/{id}/evenements/organisateur")  // GET /membres/{id}/evenements/organisateur
+    public List<EvenementBean> getEvenementsOrganisateur(@PathVariable Long id) {
+        return memberService.findEvenementsParOrganisateur(id);
+    }
+}
+```
+
+## Tests dans Postman :
+```
+✅ GET    http://localhost:8084/membres
+✅ GET    http://localhost:8084/membres/1
+✅ POST   http://localhost:8084/membres/enseignant
+✅ POST   http://localhost:8084/membres/etudiant
+✅ PUT    http://localhost:8084/membres/1
+✅ DELETE http://localhost:8084/membres/1
+
+✅ GET    http://localhost:8084/membres/search/cin?cin=123456
+✅ GET    http://localhost:8084/membres/search/email?email=test@enis.tn
+✅ GET    http://localhost:8084/membres/search/nom?nom=Ben
+
+✅ GET    http://localhost:8084/membres/1/full
+✅ GET    http://localhost:8084/membres/1/publications
+✅ GET    http://localhost:8084/membres/1/outils
+✅ GET    http://localhost:8084/membres/1/evenements/participant
+✅ GET    http://localhost:8084/membres/1/evenements/organisateur
+
+✅ POST   http://localhost:8084/membres/1/publications/1/affecter
+✅ POST   http://localhost:8084/membres/etudiant/1/encadrant/2

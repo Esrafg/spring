@@ -1,0 +1,22 @@
+package tn.enis.proxies;
+
+package tn.enis.proxies;
+
+import java.util.List;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import tn.enis.beans.EvenementBean;
+
+@FeignClient(name = "EVENEMENT-MSERVICE")
+public interface EvenementProxyService {
+    
+    @GetMapping("/evenements/{id}")
+    EvenementBean findEvenementById(@PathVariable(name = "id") Long id);
+    
+    @GetMapping("/evenements/search/participant/{membreId}")
+    List<EvenementBean> findEvenementsByParticipant(@PathVariable(name = "membreId") Long membreId);
+    
+    @GetMapping("/evenements/search/organisateur/{membreId}")
+    List<EvenementBean> findEvenementsByOrganisateur(@PathVariable(name = "membreId") Long membreId);
+}

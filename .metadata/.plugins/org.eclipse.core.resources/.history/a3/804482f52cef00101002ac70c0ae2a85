@@ -1,0 +1,169 @@
+package tn.enis.services;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import lombok.AllArgsConstructor;
+import tn.enis.beans.EvenementBean;
+import tn.enis.beans.OutilBean;
+import tn.enis.beans.PublicationBean;
+import tn.enis.dao.EnseignantChercheurRepository;
+import tn.enis.dao.EtudiantRepository;
+import tn.enis.dao.MemberRepository;
+import tn.enis.dao.MembrePubRepository;
+import tn.enis.entities.EnseignantChercheur;
+import tn.enis.entities.Etudiant;
+import tn.enis.entities.Membre;
+import tn.enis.entities.Membre_Pub_Id;
+import tn.enis.entities.Membre_Publication;
+import tn.enis.proxies.EvenementProxyService;
+import tn.enis.proxies.OutilProxyService;
+import tn.enis.proxies.PublicationProxyService;
+
+@Service
+@AllArgsConstructor
+public class MemberImpl implements IMemberService {
+	
+	@Autowired
+	MembrePubRepository mbPubRepository;
+	MemberRepository memberRepository;
+	EnseignantChercheurRepository enseignantRepository;
+	PublicationProxyService pubProxy;
+	EtudiantRepository etudiantRepository;
+	
+	// Nouveaux proxies
+	OutilProxyService outilProxy;
+	EvenementProxyService evenementProxy;
+	
+	public Membre addMember(Membre m) {
+		memberRepository.save(m);
+		return m;
+	}
+	
+	public void deleteMember(Long id) {
+		memberRepository.deleteById(id);
+	}
+	
+	public Membre updateMember(Membre m) {
+		return memberRepository.saveAndFlush(m);
+	}
+	
+	public Membre findMember(Long id) {
+		return memberRepository.findById(id)
+			.orElseThrow(() -> new RuntimeException("Membre non trouvé avec id: " + id));
+	}
+	
+	public List<Membre> findAll() {
+		return memberRepository.findAll();
+	}
+	
+	public Membre findByCin(String cin) {
+		return memberRepository.findByCin(cin);
+	}
+	
+	public Membre findByEmail(String email) {
+		return memberRepository.findByEmail(email);
+	}
+	
+	public List<Membre> findByNom(String c) {
+		return memberRepository.findByNomStartingWith(c);
+	}
+	
+	public List<Etudiant> findByDiplome(String diplome) {
+		return etudiantRepository.findByDiplome(diplome);
+	}
+	
+	public List<EnseignantChercheur> findByGrade(String grade) {
+		return enseignantRepository.findByGrade(grade);
+	}
+	
+	public List<EnseignantChercheur> findByEtablissement(String etablissement) {
+		return enseignantRepository.findByEtablissement(etablissement);
+	}
+	
+	public void affecterEtudiantEnseignat(Long idEtd, Long idEns) {
+		Etudiant etd1 = etudiantRepository.findById(idEtd)
+			.orElseThrow(() -> new RuntimeException("Etudiant non trouvé"));
+		EnseignantChercheur ens1 = enseignantRepository.findById(idEns)
+			.orElseThrow(() -> new RuntimeException("Enseignant non trouvé"));
+		etd1.setEncadrant(ens1);
+		etudiantRepository.save(etd1);
+	}
+	
+	public List<Etudiant> findByEncadrant(EnseignantChercheur ens) {
+		return etudiantRepository.findByEncadrant(ens);
+	}
+	
+	public void affecterauteurTopublication(Long idauteur, Long idpub) {
+		Membre mbr = memberRepository.findById(idauteur)
+			.orElseThrow(() -> new RuntimeException("Membre non trouvé"));
+		Membre_Publication mbs = new Membre_Publication();
+		mbs.setAuteur(mbr);
+		mbs.setId(new Membre_Pub_Id(idpub, idauteur));
+		mbPubRepository.save(mbs);
+	}
+	
+	public List<PublicationBean> findPublicationparauteur(Long idauteur) {
+		List<PublicationBean> pubs = new ArrayList<>();
+		List<Membre_Publication> idpubs = mbPubRepository.findpubId(idauteur);
+		idpubs.forEach(s -> {
+			try {
+				pubs.add(pubProxy.findPublicationById(s.getId().getPublication_id()));
+			} catch (Exception e) {
+				System.err.println("Erreur lors de la récupération de la publication: " + e.getMessage());
+			}
+		});
+		return pubs;
+	}
+	
+	// NOUVELLES MÉTHODES
+	@Override
+	public List<OutilBean> findOutilsParDevelopeur(Long idMembre) {
+		try {
+			return outilProxy.findOutilsByDevelopeur(idMembre);
+		} catch (Exception e) {
+			System.err.println("Erreur lors de la récupération des outils: " + e.getMessage());
+			return new ArrayList<>();
+		}
+	}
+	
+	@Override
+	public List<EvenementBean> findEvenementsParParticipant(Long idMembre) {
+		try {
+			return evenementProxy.findEvenementsByParticipant(idMembre);
+		} catch (Exception e) {
+			System.err.println("Erreur lors de la récupération des événements (participant): " + e.getMessage());
+			return new ArrayList<>();
+		}
+	}
+	
+	@Override
+	public List<EvenementBean> findEvenementsParOrganisateur(Long idMembre) {
+		try {
+			return evenementProxy.findEvenementsByOrganisateur(idMembre);
+		} catch (Exception e) {
+			System.err.println("Erreur lors de la récupération des événements (organisateur): " + e.getMessage());
+			return new ArrayList<>();
+		}
+	}
+	
+	@Override
+	public Membre findFullMember(Long id) {
+		Membre mbr = findMember(id);
+		
+		// Récupérer toutes les contributions du membre
+		mbr.setPubs(findPublicationparauteur(id));
+		mbr.setOutils(findOutilsParDevelopeur(id));
+		
+		// Récupérer les événements (participant + organisateur)
+		List<EvenementBean> tousLesEvenements = new ArrayList<>();
+		tousLesEvenements.addAll(findEvenementsParParticipant(id));
+		tousLesEvenements.addAll(findEvenementsParOrganisateur(id));
+		mbr.setEvenements(tousLesEvenements);
+		
+		return mbr;
+	}
+}

@@ -1,0 +1,34 @@
+
+package tn.enis.dao;
+
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.rest.webmvc.RepositoryRestController;
+
+import tn.enis.entities.Evenement;
+
+public interface EvenementRepository extends JpaRepository<Evenement, Long> {
+    
+    // Trouver par type
+    List<Evenement> findByTitre(String titre);
+        
+    // Trouver par lieu (contient, ignore case)
+    List<Evenement> findByLieuContainingIgnoreCase(String lieu);
+
+    
+    // Trouver par année
+    @Query("SELECT e FROM Evenement e WHERE YEAR(e.date) = :annee")
+    List<Evenement> findByAnnee(@Param("annee") int annee);
+    
+    // Trouver les événements d'un participant
+    @Query("SELECT e FROM Evenement e WHERE :membreId MEMBER OF e.participantIds")
+    List<Evenement> findByParticipantId(@Param("membreId") Long membreId);
+    
+    // Trouver les événements organisés par un membre
+    @Query("SELECT e FROM Evenement e WHERE :membreId MEMBER OF e.organisateurIds")
+    List<Evenement> findByOrganisateurId(@Param("membreId") Long membreId);
+}

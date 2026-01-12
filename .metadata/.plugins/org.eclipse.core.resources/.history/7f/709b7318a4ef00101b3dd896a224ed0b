@@ -1,0 +1,27 @@
+package tn.enis.services;
+
+import java.util.Date;
+import java.util.List;
+import tn.enis.entities.Evenement;
+
+public interface IEvenementService {
+    // CRUD
+    Evenement addEvenement(Evenement e);
+    void deleteEvenement(Long id);
+    Evenement updateEvenement(Evenement e);
+    Evenement findEvenement(Long id);
+    List<Evenement> findAll();
+    
+    // Recherches spécifiques
+    List<Evenement> findByTitre(String titre);
+    List<Evenement> findByLieu(String lieu);
+    List<Evenement> findByAnnee(int annee);
+    List<Evenement> findByParticipantId(Long membreId);
+    List<Evenement> findByOrganisateurId(Long membreId);
+    
+    // Gestion des participants et organisateurs
+    void affecterParticipant(Long idEvenement, Long idMembre);
+    void affecterOrganisateur(Long idEvenement, Long idMembre);
+    void retirerParticipant(Long idEvenement, Long idMembre);
+    void retirerOrganisateur(Long idEvenement, Long idMembre);
+}

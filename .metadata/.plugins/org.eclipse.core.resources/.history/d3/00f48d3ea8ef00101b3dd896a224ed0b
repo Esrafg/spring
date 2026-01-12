@@ -1,0 +1,67 @@
+package tn.enis.controllers;
+
+import java.util.List;
+import org.springframework.web.bind.annotation.*;
+import lombok.AllArgsConstructor;
+import tn.enis.entities.Publication;
+import tn.enis.services.IPublicationService;
+
+@RestController
+@AllArgsConstructor
+@RequestMapping("/publications")
+@CrossOrigin(origins = "*")
+public class PublicationRestController {
+    
+    private IPublicationService publicationService;
+    
+    @GetMapping
+    public List<Publication> findAll() {
+        return publicationService.findAll();
+    }
+    
+    @GetMapping("/{id}")
+    public Publication findById(@PathVariable Long id) {
+        return publicationService.findPublication(id);
+    }
+    
+    @PostMapping
+    public Publication addPublication(@RequestBody Publication publication) {
+        return publicationService.addPublication(publication);
+    }
+    
+    @PutMapping("/{id}")
+    public Publication updatePublication(@PathVariable Long id, @RequestBody Publication publication) {
+        publication.setId(id);
+        return publicationService.updatePublication(publication);
+    }
+    
+    @DeleteMapping("/{id}")
+    public void deletePublication(@PathVariable Long id) {
+        publicationService.deletePublication(id);
+    }
+    
+    @GetMapping("/search/annee")
+    public List<Publication> findByAnnee(@RequestParam int annee) {
+        return publicationService.findByAnnee(annee);
+    }
+    
+    @GetMapping("/search/type")
+    public List<Publication> findByType(@RequestParam String type) {
+        return publicationService.findByType(type);
+    }
+    
+    @GetMapping("/search/auteur/{membreId}")
+    public List<Publication> findByAuteur(@PathVariable Long membreId) {
+        return publicationService.findByAuteurId(membreId);
+    }
+    
+    @PostMapping("/{idPublication}/auteurs/{idMembre}")
+    public void affecterAuteur(@PathVariable Long idPublication, @PathVariable Long idMembre) {
+        publicationService.affecterAuteur(idPublication, idMembre);
+    }
+    
+    @DeleteMapping("/{idPublication}/auteurs/{idMembre}")
+    public void retirerAuteur(@PathVariable Long idPublication, @PathVariable Long idMembre) {
+        publicationService.retirerAuteur(idPublication, idMembre);
+    }
+}

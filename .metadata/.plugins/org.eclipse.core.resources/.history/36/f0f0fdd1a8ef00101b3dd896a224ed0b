@@ -1,0 +1,21 @@
+package tn.enis.services;
+
+import java.util.List;
+import tn.enis.entities.Outil;
+
+public interface IOutilService {
+    // CRUD
+    Outil addOutil(Outil o);
+    void deleteOutil(Long id);
+    Outil updateOutil(Outil o);
+    Outil findOutil(Long id);
+    List<Outil> findAll();
+    
+    // Recherches spécifiques
+    List<Outil> findByDevelopeurId(Long membreId);
+    List<Outil> findByAnnee(int annee);
+    
+    // Gestion des développeurs
+    void affecterDevelopeur(Long idOutil, Long idMembre);
+    void retirerDevelopeur(Long idOutil, Long idMembre);
+}

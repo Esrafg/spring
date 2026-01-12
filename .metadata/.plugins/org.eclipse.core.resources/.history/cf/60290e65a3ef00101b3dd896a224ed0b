@@ -1,0 +1,27 @@
+
+package tn.enis.dao;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.rest.webmvc.RepositoryRestController;
+
+import tn.enis.entities.Outil;
+
+
+public interface OutilRepository extends JpaRepository<Outil, Long> {
+    
+    List<Outil> findByLangage(String langage);
+    
+    List<Outil> findByLicence(String licence);
+    
+    @Query("SELECT o FROM Outil o WHERE :membreId MEMBER OF o.developeurIds")
+    List<Outil> findByDevelopeurId(@Param("membreId") Long membreId);
+    
+    List<Outil> findByNomContainingIgnoreCase(String nom);
+    
+    @Query("SELECT o FROM Outil o WHERE YEAR(o.dateCreation) = :annee")
+    List<Outil> findByAnnee(@Param("annee") int annee);
+}

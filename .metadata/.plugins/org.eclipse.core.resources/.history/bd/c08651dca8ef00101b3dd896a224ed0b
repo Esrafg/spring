@@ -1,0 +1,72 @@
+package tn.enis.services;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import lombok.AllArgsConstructor;
+import tn.enis.dao.OutilRepository;
+import tn.enis.entities.Outil;
+
+@Service
+@AllArgsConstructor
+public class OutilServiceImpl implements IOutilService {
+    
+    private OutilRepository outilRepository;
+    
+    @Override
+    public Outil addOutil(Outil o) {
+        return outilRepository.save(o);
+    }
+    
+    @Override
+    public void deleteOutil(Long id) {
+        outilRepository.deleteById(id);
+    }
+    
+    @Override
+    public Outil updateOutil(Outil o) {
+        return outilRepository.saveAndFlush(o);
+    }
+    
+    @Override
+    public Outil findOutil(Long id) {
+        return outilRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Outil non trouvé avec id: " + id));
+    }
+    
+    @Override
+    public List<Outil> findAll() {
+        return outilRepository.findAll();
+    }
+    
+    @Override
+    public List<Outil> findByDevelopeurId(Long membreId) {
+        return outilRepository.findByDevelopeurId(membreId);
+    }
+    
+    @Override
+    public List<Outil> findByAnnee(int annee) {
+        return outilRepository.findByAnnee(annee);
+    }
+    
+    @Override
+    public void affecterDevelopeur(Long idOutil, Long idMembre) {
+        Outil outil = findOutil(idOutil);
+        if (outil.getDevelopeurIds() == null) {
+            outil.setDevelopeurIds(new ArrayList<>());
+        }
+        if (!outil.getDevelopeurIds().contains(idMembre)) {
+            outil.getDevelopeurIds().add(idMembre);
+            outilRepository.save(outil);
+        }
+    }
+    
+    @Override
+    public void retirerDevelopeur(Long idOutil, Long idMembre) {
+        Outil outil = findOutil(idOutil);
+        if (outil.getDevelopeurIds() != null) {
+            outil.getDevelopeurIds().remove(idMembre);
+            outilRepository.save(outil);
+        }
+    }
+}

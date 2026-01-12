@@ -1,0 +1,22 @@
+package tn.enis.services;
+
+import java.util.List;
+import tn.enis.entities.Publication;
+
+public interface IPublicationService {
+    // CRUD
+    Publication addPublication(Publication p);
+    void deletePublication(Long id);
+    Publication updatePublication(Publication p);
+    Publication findPublication(Long id);
+    List<Publication> findAll();
+    
+    // Recherches spécifiques
+    List<Publication> findByAnnee(int annee);
+    List<Publication> findByType(String type);
+    List<Publication> findByAuteurId(Long membreId);
+    
+    // Gestion des auteurs
+    void affecterAuteur(Long idPublication, Long idMembre);
+    void retirerAuteur(Long idPublication, Long idMembre);
+}

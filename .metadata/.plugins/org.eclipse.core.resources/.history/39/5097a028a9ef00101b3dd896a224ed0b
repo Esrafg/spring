@@ -1,0 +1,77 @@
+package tn.enis.services;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import lombok.AllArgsConstructor;
+import tn.enis.dao.PublicationRepository;
+import tn.enis.entities.Publication;
+
+@Service
+@AllArgsConstructor
+public class PublicationServiceImpl implements IPublicationService {
+    
+    private PublicationRepository publicationRepository;
+    
+    @Override
+    public Publication addPublication(Publication p) {
+        return publicationRepository.save(p);
+    }
+    
+    @Override
+    public void deletePublication(Long id) {
+        publicationRepository.deleteById(id);
+    }
+    
+    @Override
+    public Publication updatePublication(Publication p) {
+        return publicationRepository.saveAndFlush(p);
+    }
+    
+    @Override
+    public Publication findPublication(Long id) {
+        return publicationRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Publication non trouvée avec id: " + id));
+    }
+    
+    @Override
+    public List<Publication> findAll() {
+        return publicationRepository.findAll();
+    }
+    
+    @Override
+    public List<Publication> findByAnnee(int annee) {
+        return publicationRepository.findByAnnee(annee);
+    }
+    
+    @Override
+    public List<Publication> findByType(String type) {
+        return publicationRepository.findByType(type);
+    }
+    
+    @Override
+    public List<Publication> findByAuteurId(Long membreId) {
+        return publicationRepository.findByAuteurId(membreId);
+    }
+    
+    @Override
+    public void affecterAuteur(Long idPublication, Long idMembre) {
+        Publication publication = findPublication(idPublication);
+        if (publication.getAuteurIds() == null) {
+            publication.setAuteurIds(new ArrayList<>());
+        }
+        if (!publication.getAuteurIds().contains(idMembre)) {
+            publication.getAuteurIds().add(idMembre);
+            publicationRepository.save(publication);
+        }
+    }
+    
+    @Override
+    public void retirerAuteur(Long idPublication, Long idMembre) {
+        Publication publication = findPublication(idPublication);
+        if (publication.getAuteurIds() != null) {
+            publication.getAuteurIds().remove(idMembre);
+            publicationRepository.save(publication);
+        }
+    }
+}

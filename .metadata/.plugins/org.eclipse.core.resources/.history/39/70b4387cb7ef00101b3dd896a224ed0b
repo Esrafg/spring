@@ -1,0 +1,23 @@
+package tn.enis.dao;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.rest.webmvc.RepositoryRestController;
+
+import tn.enis.entities.Publication;
+
+@RepositoryRestController
+public interface PublicationRepository extends JpaRepository<Publication, Long> {
+
+	  @Query("SELECT p FROM Publication p WHERE YEAR(p.dateApparition) = :annee")
+	    List<Publication> findByAnnee(@Param("annee") int annee);
+	    
+	    // Trouver les publications d'un auteur
+	    @Query("SELECT p FROM Publication p WHERE :membreId MEMBER OF p.auteurIds")
+	    List<Publication> findByAuteurId(@Param("membreId") Long membreId);
+	    List<Publication> findByType(String type);
+}
+
